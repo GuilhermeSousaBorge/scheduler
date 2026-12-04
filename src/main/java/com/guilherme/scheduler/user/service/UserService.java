@@ -55,11 +55,6 @@ public class UserService {
         return userMapper.responseDTO(user);
     }
 
-    @Transactional(readOnly = true)
-    public List<UserResponseDTO> listAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream().map(userMapper::responseDTO).toList();
-    }
 
     @Transactional
     public void changeRole(Long id, Role role, CurrentUser currentUser) {

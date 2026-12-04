@@ -46,11 +46,6 @@ public class UserController {
         return ResponseEntity.ok(userService.findUserById(id, currentUser));
     }
 
-    @GetMapping
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers(){
-        return ResponseEntity.ok(userService.listAllUsers());
-    }
-
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/role")
     public ResponseEntity<Void> changeRole(@PathVariable Long id, @Valid @RequestBody ChangeRoleRequestDTO changeRoleRequestDTO, @AuthenticationPrincipal Jwt jwt){
