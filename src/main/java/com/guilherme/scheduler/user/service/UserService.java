@@ -63,7 +63,7 @@ public class UserService {
         user.changeRole(role);
     }
 
-    private User getUser(Long id) throws UserNotFoundException {
+    private User getUser(Long id) {
         return userRepository.findById(id).orElseThrow(UserNotFoundException::new);
     }
 }

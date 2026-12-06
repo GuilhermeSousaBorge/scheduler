@@ -1,6 +1,6 @@
 package com.guilherme.scheduler.availability.service;
 
-import com.guilherme.scheduler.availability.model.Appointment;
+import com.guilherme.scheduler.availability.model.Occupation;
 import com.guilherme.scheduler.availability.model.AppointmentStatus;
 import com.guilherme.scheduler.availability.model.AvailabilityConfig;
 import com.guilherme.scheduler.availability.model.AvailableSlot;
@@ -15,7 +15,7 @@ import java.util.List;
 public class AvailabilityService {
 
     public List<AvailableSlot> findSlots(
-            LocalDate day, Duration serviceDuration, List<Appointment> appointments, List<Long> boxIds,
+            LocalDate day, Duration serviceDuration, List<Occupation> occupations, List<Long> boxIds,
             AvailabilityConfig config) {
 
         LocalTime opening = config.opening();
@@ -28,17 +28,17 @@ public class AvailabilityService {
         List<AvailableSlot> availableSlots = new ArrayList<>();
         ZonedDateTime closingTime = ZonedDateTime.of(day, closing, config.zone());
         for (var box : boxIds) {
-            List<Appointment> boxAppointments = appointments.stream().filter(ap -> ap.boxId().equals(box)
-                    && ap.start().withZoneSameInstant(config.zone()).toLocalDate().isEqual(day) && blocking.contains(ap.status())).toList();
+            List<Occupation> boxOccupations = occupations.stream().filter(occupation -> occupation.boxId().equals(box)
+                    && occupation.start().withZoneSameInstant(config.zone()).toLocalDate().isEqual(day) && blocking.contains(occupation.status())).toList();
 
             ZonedDateTime t = ZonedDateTime.of(day, opening, config.zone());
 
             while (!t.plus(serviceDuration).isAfter(closingTime)){
                 boolean conflicts = false;
                 ZonedDateTime candidateEnd = t.plus(serviceDuration);
-                for (var ap : boxAppointments) {
+                for (var occupation : boxOccupations) {
 
-                    if(ap.end().isAfter(t) && candidateEnd.isAfter(ap.start())){
+                    if(occupation.end().isAfter(t) && candidateEnd.isAfter(occupation.start())){
                         conflicts = true;
                         break;
                     }

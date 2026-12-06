@@ -20,7 +20,7 @@ class ServiceOfferingTest {
         Map<VehicleCategory, CategoryPrice> prices = new EnumMap<>(VehicleCategory.class);
         for (VehicleCategory category : VehicleCategory.values()) {
             int step = category.ordinal() + 1;
-            prices.put(category, new CategoryPrice(new Money(1000 * step), Duration.ofMinutes(15 * step)));
+            prices.put(category, new CategoryPrice(new Money(1000L * step), Duration.ofMinutes(15 * step)));
         }
         return prices;
     }
@@ -35,12 +35,9 @@ class ServiceOfferingTest {
     @Test
     void createsOneItemPerCategoryPointingBackToTheService() {
         // Arrange
-        // valores distintos por categoria, e preço != duração, para detectar troca de campos ou de categoria
-        Map<VehicleCategory, CategoryPrice> prices = new EnumMap<>(VehicleCategory.class);
-        for (VehicleCategory category : VehicleCategory.values()) {
-            int step = category.ordinal() + 1;
-            prices.put(category, new CategoryPrice(new Money(1000).times(new Money(step)), Duration.ofMinutes(15 * step)));
-        }
+        // fullPrices() usa valores diferentes por categoria, e preço != duração:
+        // assim o teste pega troca de campos e troca de categoria
+        Map<VehicleCategory, CategoryPrice> prices = fullPrices();
 
         // Act
         ServiceOffering service = new ServiceOffering(NAME, DESCRIPTION, prices);
@@ -48,13 +45,10 @@ class ServiceOfferingTest {
         // Assert
         assertEquals(VehicleCategory.values().length, service.getItems().size());
         for (VehicleCategory category : VehicleCategory.values()) {
-            CatalogItem item = service.getItems().stream()
-                    .filter(i -> i.getCategory() == category)
-                    .findFirst()
-                    .orElseGet(() -> fail("falta item para " + category));
+            CatalogItem item = itemOf(service, category);
             CategoryPrice expected = prices.get(category);
-            assertEquals(expected.price(), item.getPriceInCents(), "preço de " + category);
-            assertEquals(expected.duration(), item.getDurationInMinutes(), "duração de " + category);
+            assertEquals(expected.price(), item.getPrice(), "preço de " + category);
+            assertEquals(expected.duration(), item.getDuration(), "duração de " + category);
         }
         service.getItems().forEach(item -> assertSame(service, item.getService()));
     }
@@ -140,13 +134,13 @@ class ServiceOfferingTest {
         service.changePrice(changed, newPrice);
 
         // Assert
-        assertEquals(newPrice, itemOf(service, changed).getPriceInCents());
-        assertEquals(prices.get(changed).duration(), itemOf(service, changed).getDurationInMinutes());
+        assertEquals(newPrice, itemOf(service, changed).getPrice());
+        assertEquals(prices.get(changed).duration(), itemOf(service, changed).getDuration());
         for (VehicleCategory category : VehicleCategory.values()) {
             if (category == changed) continue;
-            assertEquals(prices.get(category).price(), itemOf(service, category).getPriceInCents(),
+            assertEquals(prices.get(category).price(), itemOf(service, category).getPrice(),
                     "preço de " + category + " não deveria mudar");
-            assertEquals(prices.get(category).duration(), itemOf(service, category).getDurationInMinutes(),
+            assertEquals(prices.get(category).duration(), itemOf(service, category).getDuration(),
                     "duração de " + category + " não deveria mudar");
         }
     }
@@ -168,5 +162,36 @@ class ServiceOfferingTest {
 
         // Assert
         assertEquals("Lavagem", service.getName());
+    }
+
+    @Test
+    void rejectsZeroPrice() {
+        // Arrange
+        Map<VehicleCategory, CategoryPrice> prices = fullPrices();
+        prices.put(VehicleCategory.SUV, new CategoryPrice(Money.ZERO, Duration.ofMinutes(30)));
+
+        // Act + Assert
+        assertThrows(InvalidDataException.class,
+                () -> new ServiceOffering(NAME, DESCRIPTION, prices));
+    }
+
+    @Test
+    void rejectsDurationWithLeftoverSeconds() {
+        // Arrange
+        ServiceOffering service = new ServiceOffering(NAME, DESCRIPTION, fullPrices());
+
+        // Act + Assert
+        assertThrows(InvalidDataException.class,
+                () -> service.changeDuration(VehicleCategory.SUV, Duration.ofSeconds(90)));
+    }
+
+    @Test
+    void rejectsNullPriceOrDurationWhenChanging() {
+        // Arrange
+        ServiceOffering service = new ServiceOffering(NAME, DESCRIPTION, fullPrices());
+
+        // Act + Assert
+        assertThrows(InvalidDataException.class, () -> service.changePrice(VehicleCategory.SUV, null));
+        assertThrows(InvalidDataException.class, () -> service.changeDuration(VehicleCategory.SUV, null));
     }
 }

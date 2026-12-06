@@ -12,3 +12,5 @@ create unique index uk_tb_service_name_active
     where is_active = true;
 
 alter table tb_service add constraint ck_tb_service_name_not_blank check ( length(trim(name)) > 0);
+
+alter table tb_service add constraint ck_tb_service_description_not_blank check ( length(trim(description)) > 0);

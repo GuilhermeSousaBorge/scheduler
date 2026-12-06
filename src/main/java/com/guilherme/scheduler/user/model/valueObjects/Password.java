@@ -14,7 +14,7 @@ public class Password {
     }
 
     public static Password create(String raw, PasswordEncoder encoder) {
-        if(raw == null || raw.length() < 8) throw new InvalidDataException("Senha: minimo 8 caracteres");
+        if(raw == null || raw.length() < 8) throw new InvalidDataException("A senha precisa ter pelo menos 8 caracteres");
 
         return new Password(encoder.encode(raw));
     }

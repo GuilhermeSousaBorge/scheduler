@@ -1,7 +1,6 @@
 package com.guilherme.scheduler.user.controller;
 
 import com.guilherme.scheduler.shared.config.CurrentUser;
-import com.guilherme.scheduler.shared.exception.ResourceNotFoundException;
 import com.guilherme.scheduler.user.dto.ChangeRoleRequestDTO;
 import com.guilherme.scheduler.user.dto.UserRequestDTO;
 import com.guilherme.scheduler.user.dto.UserResponseDTO;

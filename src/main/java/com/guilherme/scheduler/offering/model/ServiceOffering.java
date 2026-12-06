@@ -31,7 +31,7 @@ public class ServiceOffering {
     @Column(name = "is_active", nullable = false)
     private boolean isActive;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String description;
 
     @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -48,7 +48,6 @@ public class ServiceOffering {
         this.name = TextNormalizer.normalize(name, "Nome", 50);
         this.description = TextNormalizer.normalize(description, "Descrição", 255);
         this.isActive = true;
-        this.items = new ArrayList<>();
         if(categoryPrices == null) throw new InvalidDataException("informe o preço para todas as categorias");
 
         EnumSet<VehicleCategory> missingCategories = EnumSet.allOf(VehicleCategory.class);
@@ -90,17 +89,14 @@ public class ServiceOffering {
         return Collections.unmodifiableList(items);
     }
 
-    public void changePrice(VehicleCategory category, Money priceInCents) {
-        if(category == null) throw new InvalidDataException("Informe uma categoria valida");
-        CatalogItem catalogItem = findItem(category);
-
-        catalogItem.changePrice(priceInCents);
+    public void changePrice(VehicleCategory category, Money price) {
+        if (category == null) throw new InvalidDataException("Informe uma categoria válida");
+        findItem(category).changePrice(price);
     }
 
-    public void changeDuration(VehicleCategory category, Duration durationInMinutes) {
-        if(category == null) throw new InvalidDataException("Informe uma categoria valida");
-        CatalogItem catalogItem = findItem(category);
-        catalogItem.changeDuration(durationInMinutes);
+    public void changeDuration(VehicleCategory category, Duration duration) {
+        if (category == null) throw new InvalidDataException("Informe uma categoria válida");
+        findItem(category).changeDuration(duration);
     }
 
     private void addItem(Money price, Duration duration, VehicleCategory category) {
@@ -109,9 +105,9 @@ public class ServiceOffering {
     }
 
     private CatalogItem findItem(VehicleCategory category){
-        return  this.items.stream()
+        return this.items.stream()
                 .filter(i -> i.getCategory() ==  category)
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Categoria nao encontrada: " + category + "para o serviço de id: " + this.id));
+                .orElseThrow(() -> new IllegalStateException("Categoria " + category + " não encontrada no serviço de id " + this.id));
     }
 }

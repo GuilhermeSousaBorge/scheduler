@@ -1,9 +1,9 @@
 package com.guilherme.scheduler.offering.model;
 
+import com.guilherme.scheduler.shared.exception.InvalidDataException;
 import com.guilherme.scheduler.shared.valueObjects.DurationConverter;
 import com.guilherme.scheduler.shared.valueObjects.Money;
 import com.guilherme.scheduler.shared.valueObjects.MoneyConverter;
-import com.guilherme.scheduler.shared.exception.InvalidDataException;
 import com.guilherme.scheduler.vehicle.model.enums.VehicleCategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -36,11 +36,11 @@ public class CatalogItem {
 
     @Column(name = "duration_in_minutes", nullable = false)
     @Convert(converter = DurationConverter.class)
-    private Duration durationInMinutes;
+    private Duration duration;
 
     @Column(name = "price_in_cents", nullable = false)
     @Convert(converter = MoneyConverter.class)
-    private Money priceInCents;
+    private Money price;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -49,33 +49,33 @@ public class CatalogItem {
     @Column(name = "updated_at", nullable = false)
     private ZonedDateTime updatedAt;
 
-    public Duration getDuration() {
-        return this.durationInMinutes;
+    CatalogItem(ServiceOffering service, VehicleCategory category, Duration duration, Money price) {
+        this.service = Objects.requireNonNull(service, "O serviço não pode ser nulo");
+        this.category = Objects.requireNonNull(category, "A categoria não pode ser nula");
+        this.duration = validateDuration(duration);
+        this.price = validatePrice(price);
     }
 
-    void changeDuration(Duration durationInMinutes) {
-        this.durationInMinutes = validateDurationInMinutes(durationInMinutes);
+    void changeDuration(Duration duration) {
+        this.duration = validateDuration(duration);
     }
 
-    void changePrice(Money priceInCents) {
-        this.priceInCents = validatePriceInCents(priceInCents);
+    void changePrice(Money price) {
+        this.price = validatePrice(price);
     }
 
-    CatalogItem(ServiceOffering service, VehicleCategory category, Duration durationInMinutes, Money priceInCents) {
-
-        this.service = Objects.requireNonNull(service, "Serviço nao pode ser nulo/vazio");
-        this.category = Objects.requireNonNull(category, "Categoria nao pode ser nulo/vazio");
-        this.durationInMinutes = validateDurationInMinutes(durationInMinutes);
-        this.priceInCents = validatePriceInCents(priceInCents);
+    private static Duration validateDuration(Duration duration) {
+        if (duration == null) throw new InvalidDataException("Informe a duração");
+        if (duration.isNegative() || duration.isZero()) throw new InvalidDataException("A duração precisa ser positiva");
+        if (duration.toSecondsPart() != 0 || duration.toNanosPart() != 0) {
+            throw new InvalidDataException("A duração precisa ser em minutos inteiros");
+        }
+        return duration;
     }
 
-    private Duration validateDurationInMinutes(Duration durationInMinutes) {
-        if(durationInMinutes.isNegative() || durationInMinutes.isZero()) throw new InvalidDataException("duração precisa ser positivo");
-        return durationInMinutes;
-    }
-
-    private Money validatePriceInCents(Money priceInCents) {
-        if(priceInCents.cents() < 0) throw new InvalidDataException("preço precisa ser positivo");
-        return priceInCents;
+    private static Money validatePrice(Money price) {
+        if (price == null) throw new InvalidDataException("Informe o preço");
+        if (price.cents() == 0) throw new InvalidDataException("O preço precisa ser maior que zero");
+        return price;
     }
 }
