@@ -1,7 +1,6 @@
 package com.guilherme.scheduler.user.controller;
 
 import com.guilherme.scheduler.shared.config.CurrentUser;
-import com.guilherme.scheduler.shared.exception.ResourceNotFoundException;
 import com.guilherme.scheduler.user.dto.ChangeRoleRequestDTO;
 import com.guilherme.scheduler.user.dto.UserRequestDTO;
 import com.guilherme.scheduler.user.dto.UserResponseDTO;
@@ -44,11 +43,6 @@ public class UserController {
         List<String> roles = jwt.getClaimAsStringList("roles");
         CurrentUser currentUser = new CurrentUser(userId, Role.valueOf(roles.getFirst()));
         return ResponseEntity.ok(userService.findUserById(id, currentUser));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers(){
-        return ResponseEntity.ok(userService.listAllUsers());
     }
 
     @PreAuthorize("hasRole('ADMIN')")

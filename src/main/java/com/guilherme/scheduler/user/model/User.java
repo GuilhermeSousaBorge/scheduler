@@ -1,6 +1,6 @@
 package com.guilherme.scheduler.user.model;
 
-import com.guilherme.scheduler.shared.exception.InvalidDataException;
+import com.guilherme.scheduler.shared.utils.TextNormalizer;
 import com.guilherme.scheduler.user.model.enums.Role;
 import com.guilherme.scheduler.user.model.valueObjects.Password;
 import com.guilherme.scheduler.user.model.valueObjects.PasswordConverter;
@@ -24,7 +24,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long  id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String name;
 
     @Convert(converter = PhoneConverter.class)
@@ -47,15 +47,13 @@ public class User {
     private ZonedDateTime updatedAt;
 
     public User(String name, Phone phone, Password password) {
-        if(name == null || name.isBlank()) throw new InvalidDataException("Nome nao pode ser vazio");
-        if(name.length() > 150) throw new InvalidDataException("Nome nao pode ter mais de 150 caracteres");
-        this.name = name;
-        this.phone = Objects.requireNonNull(phone, "Telefone nao pode ser nulo/vazio");
+        this.name = TextNormalizer.normalize(name, "Nome", 150);
+        this.phone = Objects.requireNonNull(phone, "O telefone não pode ser nulo");
+        this.password = Objects.requireNonNull(password, "A senha não pode ser nula");
         this.role = Role.CLIENT;
-        this.password = Objects.requireNonNull(password, "Senha nao pode ser nulo/vazio");
     }
 
     public void changeRole(Role role){
-        this.role = Objects.requireNonNull(role, "Role nao pode ser nulo/vazio");
+        this.role = Objects.requireNonNull(role, "O papel não pode ser nulo");
     }
 }

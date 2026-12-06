@@ -6,7 +6,7 @@ public record Phone(String number) {
 
     public Phone {
         if (!validate(number)) {
-            throw new InvalidDataException("Numero invalido");
+            throw new InvalidDataException("Telefone inválido. Use o formato +5534999999999");
         }
     }
 
