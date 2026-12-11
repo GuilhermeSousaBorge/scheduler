@@ -1,0 +1,5 @@
+package com.guilherme.scheduler.availability.model;
+
+import java.time.ZonedDateTime;
+
+public record Occupation(Long boxId, ZonedDateTime start, ZonedDateTime end, AppointmentStatus status){}
